@@ -1,0 +1,24 @@
+{
+  "name": "@uniepopep/dsh-request-body-guard",
+  "version": "1.0.0",
+  "description": "请求体探测与减负：为 DeepSeek Harness 提供请求体估算、发送前预算检查与手动旧图减负，保留原始附件。",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "author": { "name": "UNIEPOpep", "url": "https://github.com/UNIEPOpep" },
+  "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "cordis", "request-body", "image-offload", "context-budget"],
+  "repository": { "type": "git", "url": "git+https://github.com/UNIEPOpep/dsh-request-body-guard.git" },
+  "homepage": "https://github.com/UNIEPOpep/dsh-request-body-guard#readme",
+  "bugs": { "url": "https://github.com/UNIEPOpep/dsh-request-body-guard/issues" },
+  "icon": "./docs/assets/icon.png",
+  "engines": { "node": ">=22" },
+  "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" },
+  "main": "./index.js",
+  "exports": { ".": "./index.js", "./client": "./client.js", "./icon": "./docs/assets/icon.png", "./locale/*.json": "./locale/*.json" },
+  "files": ["index.js", "client.js", "core.js", "policy.js", "cordis.patch.yml", "locale/", "docs/", "README.md", "DESIGN.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "LICENSE"],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": { "platform": "web", "immediately": true, "inject": ["@deepseek-ai/dsh-client-ui-layout", "@deepseek-ai/dsh-client-ui-sidebar", "@deepseek-ai/dsh-client-ui-plugin-manager"] }
+  },
+  "dependencies": { "@deepseek-ai/schemastery": "~3.19.0" },
+  "scripts": { "check": "node scripts/check.mjs", "test": "node test.js", "pack:dry": "node scripts/verify-package.mjs", "icon": "python scripts/make-icon.py" }
+}

@@ -1,0 +1,117 @@
+name: 发布 npm 包
+
+# 只在发布 Release 或手工触发时运行；单独推标签不会发布 npm。
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '待验证的标签（含 v 前缀，例如 v1.0.0）'
+        required: true
+        type: string
+      dry_run:
+        description: '只检查和打包，不发布 npm'
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: 校验指定标签并运行发布门禁
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      package: ${{ steps.release.outputs.package }}
+      dist_tag: ${{ steps.release.outputs.dist_tag }}
+      should_publish: ${{ steps.release.outputs.should_publish }}
+      commit: ${{ steps.commit.outputs.sha }}
+    steps:
+      - name: 检出待发布标签
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+          persist-credentials: false
+      - name: 配置 Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 固定本次校验的提交
+        id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: 核对标签、版本与 CHANGELOG 小节
+        id: release
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
+          DISPATCH_DRY_RUN: ${{ inputs.dry_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags=()
+          if [ "$RELEASE_PRERELEASE" = 'true' ]; then flags+=(--prerelease); fi
+          if [ "$DISPATCH_DRY_RUN" = 'true' ]; then flags+=(--dry-run); fi
+          node .github/scripts/verify-release.mjs --tag "$RELEASE_TAG" "${flags[@]}"
+      - name: 检查 JavaScript 语法与包约定
+        run: npm run check
+      - name: 运行 node test.js 测试
+        run: npm test
+      - name: 检查实际 npm 打包清单
+        run: npm run pack:dry
+
+  publish:
+    name: 使用 npm Trusted Publishing 发布
+    needs: verify
+    if: needs.verify.outputs.should_publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    # npm trusted publisher 的 environment 留空，因此这里也不设置 environment。
+    steps:
+      - name: 检出已经通过门禁的精确提交
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.verify.outputs.commit }}
+          persist-credentials: false
+      - name: 配置支持 Trusted Publishing 的 Node.js 和 npm
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+      - name: 确认 npm 支持 OIDC（至少 11.5.1）
+        run: |
+          node --version
+          npm --version
+          node -e 'const {execFileSync}=require("node:child_process"); const [a,b,c]=execFileSync("npm",["--version"],{encoding:"utf8"}).trim().split(".").map(Number); if(a<11||(a===11&&(b<5||(b===5&&c<1)))) throw Error("npm Trusted Publishing 需要 npm >= 11.5.1");'
+      - name: 已发布版本安全跳过
+        id: published
+        env:
+          PACKAGE: ${{ needs.verify.outputs.package }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: node .github/scripts/npm-registry.mjs --mode exists --package "$PACKAGE" --version "$VERSION"
+      - name: 在正式发布前再次运行全部门禁
+        if: steps.published.outputs.exists == 'false'
+        run: |
+          npm run check
+          npm test
+          npm run pack:dry
+      - name: 无 token 发布并生成 provenance
+        if: steps.published.outputs.exists == 'false'
+        env:
+          DIST_TAG: ${{ needs.verify.outputs.dist_tag }}
+        run: npm publish --access public --provenance --tag "$DIST_TAG" --registry https://registry.npmjs.org
+      - name: 轮询 registry 版本与发布标签（30 次、间隔 10 秒）
+        if: steps.published.outputs.exists == 'false'
+        env:
+          PACKAGE: ${{ needs.verify.outputs.package }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          DIST_TAG: ${{ needs.verify.outputs.dist_tag }}
+        run: node .github/scripts/npm-registry.mjs --mode verify --package "$PACKAGE" --version "$VERSION" --dist-tag "$DIST_TAG"

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "dsh-request-body-guard",
+    "description": "Inspect, preview and confirm older-image reduction in a standalone panel; edit budgets in the plugin configuration form. Defaults to inspection only, with no model calls or automatic history changes. Sizes are estimates, not wire measurements; originals are retained.",
+    "detail": "docs/DETAIL.md"
+  }
+}

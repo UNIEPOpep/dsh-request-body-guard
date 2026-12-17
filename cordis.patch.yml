@@ -1,0 +1,11 @@
+- insert:
+    - id: local-request-body-guard
+      name: '@uniepopep/dsh-request-body-guard'
+      config:
+        enabled: true
+        mode: observe
+        totalMiB: 8
+        imageMiB: 5
+        maxImages: 24
+        keepRecent: 5
+        providers: []
