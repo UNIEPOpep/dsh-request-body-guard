@@ -4,6 +4,8 @@
 
 ## 本地与 CI 门禁
 
+仓库布局见 [README：项目结构](../README.md#项目结构)。运行入口在根目录，开发检查脚本位于 [scripts/](../scripts/)，CI、发布与静态分析工作流位于 [.github/workflows/](../.github/workflows/)，发布辅助脚本位于 [.github/scripts/](../.github/scripts/)。这些测试、开发脚本和工作流仅存在于源码仓库，不包含在 npm 安装包中；维护与发布操作应在完整 Git 工作副本中执行。
+
 使用 Node.js 22 或更高版本。在仓库根目录运行：
 
 ```bash
@@ -15,7 +17,7 @@ node .github/scripts/verify-release.mjs --tag v1.0.0 --dry-run
 
 `check` 检查 JavaScript 语法与包约定；`test` 运行 `node test.js`；`pack:dry` 执行 `npm pack --dry-run --json --ignore-scripts`，校验运行文件、清单、许可证、中英文本地化、详情页和 PNG 图标都在包里，并拒绝 `.github`、`.npmrc`、环境变量文件和私钥等文件。不会生成 tarball，也不会上传 npm。无需安装依赖即可运行现有隔离测试。
 
-持续集成在推送 `main`、面向 `main` 的 PR 和手工触发时，在 Ubuntu、Windows、macOS 上使用 Node.js 22 跑完这三个门禁。
+持续集成由 [ci.yml](../.github/workflows/ci.yml) 在推送 `main`、面向 `main` 的 PR 和手工触发时，在 Ubuntu、Windows、macOS 上使用 Node.js 22 跑完这三个门禁。[publish.yml](../.github/workflows/publish.yml) 负责标签验证与 npm 发布；[CodeQL](../.github/workflows/codeql.yml) 和 [OSSAR](../.github/workflows/ossar.yml) 为独立静态分析工作流。
 
 ## 首次发布与认证
 

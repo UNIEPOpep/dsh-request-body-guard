@@ -107,7 +107,7 @@ dsh plugin --profile desktop add @uniepopep/dsh-request-body-guard
 用 pnpm 直接装也一样（profile 里的包名就是 npm 包名）：
 
 ```bash
-pnpm add @uniepopep/dsh-attempt-recover --dir ~/.dsh/profiles/desktop
+pnpm add @uniepopep/dsh-request-body-guard --dir ~/.dsh/profiles/desktop
 ```
 
 这里的 `desktop` 是示例 profile；使用其他 profile 时换成自己的名称。也可在插件管理界面中添加包名 `@uniepopep/dsh-request-body-guard`。安装后确认插件已启用，并刷新现有 DSH 页面以加载 Client。
@@ -127,6 +127,55 @@ dsh plugin --profile desktop add </path/to/dsh-request-body-guard>
 | DeepSeek Harness | ≥ 0.2.2-rc.2（插件作者的版本；更早的版本不保证可用） |
 | 平台             | Web / 桌面端（作者为桌面端，Web端未测试）             |
 | 宿主依赖         | 仅 DSH 原生依赖，不引入任何第三方运行时          |
+
+## 项目结构
+
+```text
+dsh-request-body-guard/
+├── index.js                    # Host 入口：服务适配、命令、工具与发送前检查
+├── client.js                   # Client 入口：管理页、配置表单与侧栏入口
+├── core.js                     # 报告缓存、预览令牌与卸载执行流程
+├── policy.js                   # 预算校验、体积估算与旧图候选选择
+├── cordis.patch.yml            # 插件注册与默认配置
+├── package.json                # 包元数据、导出、依赖与 npm 脚本
+├── locale/                     # 插件中英文元数据
+│   ├── zh.json
+│   └── en.json
+├── test.js                     # 统一测试入口
+├── policy.test.js              # 预算与候选选择测试
+├── core.test.js                # 报告、预览与执行流程测试
+├── integration.test.js         # Host 集成测试
+├── ui-host.test.js             # 管理页 Host 命令测试
+├── client-model.test.js        # Client 纯函数与注册断言（不渲染 UI）
+├── scripts/
+│   ├── check.mjs               # 语法、包约定、双语元数据与图标检查
+│   ├── verify-package.mjs      # npm 实际打包清单检查
+│   └── make-icon.py            # PNG 图标生成（需要 Python 与 Pillow）
+├── .github/
+│   ├── workflows/
+│   │   ├── ci.yml             # 三平台检查、测试与打包预演
+│   │   ├── publish.yml        # 标签校验与 npm 发布
+│   │   ├── codeql.yml         # CodeQL 分析
+│   │   └── ossar.yml          # OSSAR 静态分析
+│   └── scripts/
+│       ├── verify-release.mjs # 标签、版本与更新记录校验
+│       └── npm-registry.mjs   # npm 版本存在性与发布结果核验
+├── docs/
+│   ├── DETAIL.md              # 插件详情与操作说明
+│   ├── troubleshooting.md     # 故障排查
+│   ├── releasing.md           # 维护者发布说明
+│   └── assets/icon.png        # 插件图标
+├── README.md                  # 项目入口与使用说明
+├── DESIGN.md                  # 架构、数据流与一致性边界
+├── CONTRIBUTING.md            # 开发、贡献与验证约定
+├── SECURITY.md                # 安全边界与漏洞报告
+├── CHANGELOG.md               # 公开版本更新记录
+└── LICENSE                    # AGPL-3.0-only 许可证
+```
+
+源码直接作为插件入口，无需额外编译。模块职责见 [架构说明](./DESIGN.md#模块分工)，修改与验证约定见 [参与贡献](./CONTRIBUTING.md)，工作流与发包步骤见 [维护者发布说明](./docs/releasing.md)。
+
+以上是源码仓库布局；npm 安装包按 [package.json](./package.json) 的 `files` 白名单收录运行文件、图标和公开文档，不包含测试、开发脚本或 GitHub 工作流。
 
 ## 开发与验证
 

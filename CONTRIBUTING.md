@@ -31,12 +31,18 @@ dsh plugin --profile desktop add "$(pwd)"
 
 ## 修改应落在哪一层
 
+先看 [README：项目结构](./README.md#项目结构) 定位文件，再按下表选择修改位置。
+
 | 文件 | 适合的修改 |
 | --- | --- |
 | [policy.js](./policy.js) | 预算、字节估算和纯候选选择 |
 | [core.js](./core.js) | 预览令牌、缓存、指纹、维护流程和持久化结果 |
 | [index.js](./index.js) | DSH 服务适配、命令、工具、发送前监听 |
 | [client.js](./client.js) | 表单、管理页、插槽、交互和中英文文案 |
+| [locale/zh.json](./locale/zh.json)、[locale/en.json](./locale/en.json) | 插件中英文元数据 |
+| [scripts/check.mjs](./scripts/check.mjs)、[scripts/verify-package.mjs](./scripts/verify-package.mjs) | 包约定与打包清单检查 |
+| [.github/workflows/](./.github/workflows/)、[.github/scripts/](./.github/scripts/) | CI、静态分析与发布自动化 |
+| [docs/](./docs/)、根目录 Markdown | 使用、故障排查、架构与维护文档 |
 
 遵循现有 Host/Client 分工；界面使用 DSH 的组件、主题变量和生命周期清理方式。涉及宿主 API 时先核对实际接口，不以 mock 能通过作为接口存在的证据。
 
@@ -51,7 +57,15 @@ dsh plugin --profile desktop add "$(pwd)"
 
 ## 提交前验证
 
-运行 `node test.js`，在 PR 中记录实际结果。当前入口有 56 项 `node:test` 用例，覆盖策略、核心、Host 集成与管理页命令；Client 另有纯转换函数和 lazy factory 注册/释放断言。
+在仓库根目录运行以下门禁，并在 PR 中记录实际结果：
+
+```bash
+npm run check
+npm test
+npm run pack:dry
+```
+
+`npm test` 运行 [test.js](./test.js)，依次加载仓库根目录的五个测试文件。当前入口有 56 项 `node:test` 用例，覆盖策略、核心、Host 集成与管理页命令；Client 另有纯转换函数和 lazy factory 注册/释放断言。`check` 和 `pack:dry` 分别对应 [语法与包约定检查](./scripts/check.mjs) 和 [打包清单检查](./scripts/verify-package.mjs)。
 
 **Client 注册断言不渲染 React/DOM，不是 UI 测试。** 涉及界面时，另行在 DSH 中检查侧栏入口、在线会话选择、运行中检查和预览、空闲确认、配置保存及错误文案，并记录哪些场景实际做过。不要把未做的交互或供应商验证写成已通过。
 

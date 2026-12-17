@@ -4,6 +4,8 @@
 
 ## 模块分工
 
+完整目录见 [README：项目结构](./README.md#项目结构)。下表说明运行模块的职责；测试、开发脚本与工作流分别位于仓库根目录、`scripts/` 和 `.github/`，不随 npm 运行包分发。
+
 | 模块 | 职责 |
 | --- | --- |
 | [policy.js](./policy.js) | 纯策略：校验预算、统计消息与图片、选择旧图候选，不读附件、不写会话 |
@@ -11,6 +13,8 @@
 | [index.js](./index.js) | 连接 DSH 会话查询、维护锁、事件追加、持久化、人类命令与只读模型工具 |
 | [client.js](./client.js) | 管理页、配置表单、侧栏入口、双语文案与交互状态 |
 | [cordis.patch.yml](./cordis.patch.yml) | 注册插件和默认配置 |
+| [package.json](./package.json) | 声明 Host/Client 导出、运行依赖、图标与发包白名单 |
+| [locale/zh.json](./locale/zh.json)、[locale/en.json](./locale/en.json) | 插件中英文元数据；Client 交互文案由 `client.js` 维护 |
 
 Host 通过注入的 `agents`、`sessions`、`sessionQuery`、`commands`、`tools` 服务工作。Client 使用宿主提供的 React 与界面扩展服务，并显式依赖 `remote.session`、`remote.commands`。
 

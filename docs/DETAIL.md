@@ -77,4 +77,4 @@
 /body-budget set {"mode":"observe","totalMiB":8,"imageMiB":5,"maxImages":24,"keepRecent":5}
 ```
 
-更多说明见 [项目 README](../README.md)、[架构说明](../DESIGN.md) 和 [故障排查](./troubleshooting.md)。现有自动化包括 56 项测试与 Client 纯函数/注册断言；注册断言未渲染真实 UI，不能代替浏览器交互验收。
+更多说明见 [项目 README](../README.md)、[项目结构](../README.md#项目结构)、[架构说明](../DESIGN.md) 和 [故障排查](./troubleshooting.md)。现有自动化包括 56 项测试与 Client 纯函数/注册断言；注册断言未渲染真实 UI，不能代替浏览器交互验收。
