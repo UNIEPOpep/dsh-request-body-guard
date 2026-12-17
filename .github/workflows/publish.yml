@@ -1,4 +1,4 @@
-name: 发布 npm 包
+name: npm Publish
 
 # 只在发布 Release 或手工触发时运行；单独推标签不会发布 npm。
 on:
